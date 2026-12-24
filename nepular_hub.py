@@ -209,6 +209,10 @@ h3::before{content:"// "}#out{white-space:pre-line;overflow-wrap:anywhere}
 header{padding:16px;border:1px solid var(--line);background:linear-gradient(var(--a),var(--a)) 0 0/18px 1px no-repeat,linear-gradient(var(--a),var(--a)) 0 0/1px 18px no-repeat,linear-gradient(var(--a),var(--a)) 100% 100%/18px 1px no-repeat,linear-gradient(var(--a),var(--a)) 100% 100%/1px 18px no-repeat,#06151988}
 dt{font-size:11px;text-transform:uppercase;letter-spacing:.15em}dl div{border-left:2px solid var(--line);padding-left:10px}
 summary::marker{color:var(--a)}
+#gear{position:fixed;top:14px;right:14px;z-index:2;padding:4px 12px;font-size:20px;letter-spacing:0}
+dialog{background:#06151a;color:#d5eee8;border:1px solid var(--a);max-width:420px;width:calc(100% - 64px);box-shadow:0 0 40px #5ef2c633}
+dialog::backdrop{background:#000b}label input{accent-color:var(--a)}
+body.still .orb,body.still .orb svg{animation:none}body.still::after{display:none}
 </style>
 <div class="orb" style="top:8%;left:4%"><svg width="130" height="130"><polygon points="65,4 118,35 118,95 65,126 12,95 12,35"/><circle cx="65" cy="65" r="30" stroke-dasharray="8 8"/></svg></div>
 <div class="orb" style="top:45%;right:4%;animation-delay:-3s"><svg width="180" height="180"><circle cx="90" cy="90" r="80" stroke-dasharray="40 14"/><circle cx="90" cy="90" r="55" stroke-dasharray="4 10"/><path d="M90 0V40M90 140V180M0 90H40M140 90H180"/></svg></div>
@@ -217,6 +221,9 @@ summary::marker{color:var(--a)}
 <div class="brand"><svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="#5ef2c6" stroke-width="3"><circle cx="27" cy="27" r="17"/><ellipse cx="27" cy="27" rx="26" ry="8" transform="rotate(-25 27 27)"/><path d="M21 35V20l12 15V20"/></svg>
 <div><h1>Nepular Hub</h1><small>account recon // public data only</small></div></div>
 <form id="f"><input id="n" placeholder="target username" required><button>SCAN</button></form>
+<button id="gear" type="button" aria-label="Settings" title="Settings">&#9881;</button>
+<dialog id="set"><form method="dialog"><h3>Settings</h3><label><input type="checkbox" id="anim" checked> Animations</label><br><label><input type="checkbox" id="useq" checked> Ask questions before each scan</label><br><button>DONE</button></form></dialog>
+<dialog id="quiz"><form id="qf"><h3>How did you run into them?</h3><label style="display:block"><input type="radio" name="q0" value="0,0" required> Just normal playing</label><label style="display:block"><input type="radio" name="q0" value="12,15" required> Showed up right after someone got banned or left</label><label style="display:block"><input type="radio" name="q0" value="5,10" required> Someone reported or accused them</label><label style="display:block"><input type="radio" name="q0" value="0,0" required> Not sure</label><h3>How good are they compared to their account?</h3><label style="display:block"><input type="radio" name="q1" value="-5,-5" required> About what you would expect</label><label style="display:block"><input type="radio" name="q1" value="12,12" required> Way too good for it</label><label style="display:block"><input type="radio" name="q1" value="0,0" required> Haven't seen them play</label><h3>Do they act or talk like someone you know?</h3><label style="display:block"><input type="radio" name="q2" value="-6,-5" required> No</label><label style="display:block"><input type="radio" name="q2" value="6,6" required> A little</label><label style="display:block"><input type="radio" name="q2" value="15,12" required> Very much</label><label style="display:block"><input type="radio" name="q2" value="0,0" required> Not sure</label><p><button>RUN SCAN</button> <button type="button" id="cancel">CANCEL</button></p></form></dialog>
 <div id="out" role="status"></div>
 <div id="score"></div>
 <p id="note" class="dim" role="status"></p>
@@ -266,7 +273,7 @@ function draw(d){
 const countPoints=n=>n<100?30:n<=200?Math.round(25-(n-100)/10):Math.max(0,Math.round(15*(400-n)/200));
 // extra suspicion signals, all uncapped into the total. dates must be sorted
 function extras(d,dates,now=Date.now()){
-  const D=864e5,out=[],add=(label,p,cap=3)=>{p=Math.round(Math.min(cap,p));if(p>0)out.push([label,p,0])};
+  const D=864e5,out=[],add=(label,p,cap=Infinity)=>{p=Math.round(Math.min(cap,p));if(p>0)out.push([label,p,0])};
   const f=d.facts,followers=(d.rows.find(r=>r[0]==='Followers')||[])[1];
   const n=dates?dates.length:null;
   // most badges inside any window of `days`
@@ -302,10 +309,11 @@ function extras(d,dates,now=Date.now()){
     if(followers!=null) add('Friends but no followers',10*(1-followers/(f.friends*.05)));
     if(f.groups!=null) add('Friends but few communities',10*(1-f.groups/5));
   }
+  if(out.length>=3) add('Combined warning signs',4*(out.length-2));
   return out;
 }
 // three combined formulas + reasons. a = effect on alt, s = effect on sus (+ toward, - against)
-function verdict(d,dates,parts,rules,minus,now=Date.now()){
+function verdict(d,dates,parts,rules,minus,now=Date.now(),quiz=[]){
   const D=864e5,f=d.facts,R=Object.fromEntries(d.rows),signs=[];
   const sign=(t,a,s)=>signs.push({t,a:a||0,s:s||0});
   const clamp=v=>Math.max(0,Math.min(1,v)),has=v=>v!=null;
@@ -369,8 +377,13 @@ function verdict(d,dates,parts,rules,minus,now=Date.now()){
   if(visits>1000) sign('Made games that people actually visit',-12,-8);
   if(f.links) sign('Linked outside socials',-9,-7);
   if(R['Value']&&f.rap>5000) sign('Owns expensive limiteds',-12,-6);
-  const alt=Math.round(.65*rules+25*(1-established)+10*mismatch);
-  const sus=Math.round(clamp((60*timeline+30*mismatch+.1*rules)/100)*100);
+  let qa=0,qs=0;
+  for(const [t,x,y] of quiz){qa+=x;qs+=y;if(x||y) sign(t,x,y)}
+  const pct=v=>Math.max(0,Math.min(100,Math.round(v)));
+  const alt=pct(.65*rules+25*(1-established)+10*mismatch+qa);
+  let sus=pct(60*timeline+30*mismatch+.1*rules+qs);
+  // sus sits above alt, unless alt is low: then sus drops 10 and may go under
+  sus=alt<35?pct(sus-10):Math.max(sus,pct(alt+5));
   const top=(key,dir)=>signs.filter(x=>x[key]*dir>0).sort((a,b)=>(b[key]-a[key])*dir).slice(0,3).map(x=>x.t);
   return {alt,sus,why:{'Why it could be an alt':top('a',1),'Why it might not be an alt':top('a',-1),
     'Why it is sus':top('s',1),'Why it is not sus':top('s',-1)},
@@ -406,7 +419,7 @@ function score(d,dates){
     if(rich) minus.push(['RAP over 500',2]);
     if(links) minus.push(['Social links',links]);
     const total=Math.max(0,Math.min(100,Math.round(got/max*100))-minus.reduce((n,p)=>n+p[1],0));
-    const v=verdict(d,dates,parts,total,minus);
+    const v=verdict(d,dates,parts,total,minus,Date.now(),quiz);
     big.textContent=v.alt+'/100';fill.style.width=v.alt+'%';susBig.textContent=v.sus+'/100';
     why.textContent='';lines.textContent='';
     for(const [title,list] of Object.entries(v.why)){
@@ -421,7 +434,19 @@ function score(d,dates){
   };
   plus.onchange=extra.oninput=update;update();
 }
-$('f').onsubmit=e=>scan(e).catch(()=>{$('out').textContent='Request failed. The server may be waking up, try again.'});
+let quiz=[];
+const start=e=>scan(e).catch(()=>{$('out').textContent='Request failed. The server may be waking up, try again.'});
+$('f').onsubmit=e=>{e.preventDefault();if(!$('useq').checked){quiz=[];start(e);return}$('qf').reset();$('quiz').showModal()};
+$('qf').onsubmit=e=>{e.preventDefault();
+  quiz=[...$('qf').querySelectorAll('input:checked')].map(i=>['You said: '+i.parentNode.textContent.trim(),...i.value.split(',').map(Number)]);
+  $('quiz').close();start(e)};
+$('cancel').onclick=()=>$('quiz').close();
+$('gear').onclick=()=>$('set').showModal();
+for(const id of ['anim','useq']){
+  try{$(id).checked=localStorage.getItem(id)!=='0'}catch{}
+  $(id).onchange=()=>{try{localStorage.setItem(id,$(id).checked?'1':'0')}catch{}document.body.classList.toggle('still',!$('anim').checked)};
+}
+document.body.classList.toggle('still',!$('anim').checked);
 async function scan(e){
   e.preventDefault();const mine=++run;$('c').hidden=true;$('note').textContent='';$('score').textContent='';
   const out=$('out');out.textContent='> resolving target...\n> querying public endpoints...';
