@@ -266,12 +266,21 @@ function draw(d){
 const countPoints=n=>n<100?30:n<=200?Math.round(25-(n-100)/10):Math.max(0,Math.round(15*(400-n)/200));
 // extra suspicion signals, all uncapped into the total. dates must be sorted
 function extras(d,dates,now=Date.now()){
-  const D=864e5,out=[],add=(label,p)=>{p=Math.round(p);if(p>0)out.push([label,p,0])};
+  const D=864e5,out=[],add=(label,p,cap=3)=>{p=Math.round(Math.min(cap,p));if(p>0)out.push([label,p,0])};
   const f=d.facts,followers=(d.rows.find(r=>r[0]==='Followers')||[])[1];
   const n=dates?dates.length:null;
   // most badges inside any window of `days`
   const best=days=>{let b=0,j=0;dates.forEach((t,i)=>{while(t-dates[j]>days*D)j++;b=Math.max(b,i-j+1)});return b};
   if(n){
+    // main check: quiet before, much busier lately (90, 180 or 365 day window)
+    let jump=0;
+    for(const w of [90,180,365]){
+      if(dates[0]>now-(w+365)*D) continue;
+      const recent=dates.filter(t=>now-t<w*D).length;
+      const before=dates.filter(t=>now-t>=w*D&&now-t<(w+365)*D).length*w/365;
+      if(recent>=15) jump=Math.max(jump,12*Math.log2((recent+1)/(before+1)));
+    }
+    add('Came back after being quiet',jump,40);
     let gaps=0,dead=0;
     [...dates,now].forEach((t,i)=>{
       if(!i) return;
@@ -293,8 +302,6 @@ function extras(d,dates,now=Date.now()){
     if(followers!=null) add('Friends but no followers',10*(1-followers/(f.friends*.05)));
     if(f.groups!=null) add('Friends but few communities',10*(1-f.groups/5));
   }
-  // several independent warnings together count for more
-  if(out.length>=3) add('Combined warning signs',4*(out.length-2));
   return out;
 }
 function score(d,dates){
