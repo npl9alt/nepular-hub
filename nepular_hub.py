@@ -264,19 +264,38 @@ function draw(d){
 }
 // under 100 = 30, 100..200 = 25 down to 15, 200..400 = 15 down to 0
 const countPoints=n=>n<100?30:n<=200?Math.round(25-(n-100)/10):Math.max(0,Math.round(15*(400-n)/200));
-// extra badge suspicion, uncapped. dates must be sorted
-function badgeExtra(dates,now=Date.now()){
-  let gap=0;const per={};
-  [...dates,now].forEach((t,i)=>{
-    const k=Math.floor(t/864e5);if(i<dates.length)per[k]=(per[k]||0)+1;
-    if(!i) return;
-    const days=(t-dates[i-1])/864e5;if(days<90) return;
-    // longer gaps grow faster; a big comeback after a gap weighs more
-    const weight=i<dates.length?.5+(dates.length-i)/dates.length:.5;
-    gap+=8*Math.pow(days/365,1.3)*weight;
-  });
-  const share=dates.length>=20?Math.max(...Object.values(per))/dates.length:0;
-  return {gap:Math.round(gap),burst:Math.round(Math.max(0,share-.2)*40)};
+// extra suspicion signals, all uncapped into the total. dates must be sorted
+function extras(d,dates,now=Date.now()){
+  const D=864e5,out=[],add=(label,p)=>{p=Math.round(p);if(p>0)out.push([label,p,0])};
+  const f=d.facts,followers=(d.rows.find(r=>r[0]==='Followers')||[])[1];
+  const n=dates?dates.length:null;
+  // most badges inside any window of `days`
+  const best=days=>{let b=0,j=0;dates.forEach((t,i)=>{while(t-dates[j]>days*D)j++;b=Math.max(b,i-j+1)});return b};
+  if(n){
+    let gaps=0,dead=0;
+    [...dates,now].forEach((t,i)=>{
+      if(!i) return;
+      const days=(t-dates[i-1])/D;
+      if(days>=14) dead+=days;
+      if(days>=30) gaps+=20*Math.pow(days/365,1.2);
+    });
+    add('Inactivity gaps (30d+)',gaps);
+    add('Dead time',40*(dead/Math.max(365,(now-dates[0])/D)-.4));
+    if(n>=20) add('Badge burst (30 days)',40*(best(30)/n-.25));
+    const peak=best(365),recent=dates.filter(t=>now-t<365*D).length;
+    if(peak>=50) add('Activity collapse',50*(.5-recent/peak));
+    if(d.age) add('Sleeper start',10*((dates[0]-(now-d.age.days*D))/D-180)/365);
+  }
+  // mismatches: things that should grow together but did not
+  if(n!=null&&f.friends!=null)
+    add('Friends vs badges mismatch',Math.min(25,30*(Math.abs(Math.log10((f.friends+10)/(n+10)))-.5)));
+  if(f.friends>=50){
+    if(followers!=null) add('Friends but no followers',10*(1-followers/(f.friends*.05)));
+    if(f.groups!=null) add('Friends but few communities',10*(1-f.groups/5));
+  }
+  // several independent warnings together count for more
+  if(out.length>=3) add('Combined warning signs',4*(out.length-2));
+  return out;
 }
 function score(d,dates){
   const box=$('score');box.textContent='';
@@ -292,9 +311,7 @@ function score(d,dates){
   add('No verified hat',f.hat,10,v=>v?0:10);
   add('Empty bio',d.bio,5,v=>v.trim()?0:5);
   add('Badges',dates?dates.length:null,30,countPoints);
-  const x=dates&&dates.length?badgeExtra(dates):null;
-  if(x&&x.gap) parts.push(['Badge inactivity gaps',x.gap,0]);
-  if(x&&x.burst) parts.push(['Badges bunched in one day',x.burst,0]);
+  parts.push(...extras(d,dates));
   const max=parts.reduce((n,p)=>n+p[2],0),got=parts.reduce((n,p)=>n+p[1],0);
   if(!max){box.textContent='Not enough data for a score';return}
   el('h3','Alt likelihood',box);
