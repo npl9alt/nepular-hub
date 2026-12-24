@@ -306,10 +306,15 @@ class Handler(BaseHTTPRequestHandler):
             body, kind = json.dumps(lookup(name)).encode(), "application/json"
         elif url.path == "/badges":
             q = dict(urllib.parse.parse_qsl(url.query))
-            key = (self.headers.get("X-Key") or os.environ.get("ROBLOX_API_KEY") or MY_KEY).strip()
+            key = os.environ.get("ROBLOX_API_KEY", "").strip()
+        
             if not q.get("id", "").isdigit():
-                return self.send_error(400)
-            data = badge_page(q["id"], q.get("token"), key) if key else {"error": "add an API key, then look up again"}
+                data = {"error": "Invalid user ID"}
+            elif not key:
+                data = {"error": "ROBLOX_API_KEY is missing on the server"}
+            else:
+                data = badge_page(q["id"], q.get("token"), key)
+        
             body, kind = json.dumps(data).encode(), "application/json"
         else:
             return self.send_error(404)
