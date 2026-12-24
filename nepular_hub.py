@@ -179,72 +179,42 @@ def lookup(name):
 PAGE = r"""<!doctype html><meta charset="utf-8"><title>Nepular Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' fill='none' stroke='%2322e6ff' stroke-width='4'%3E%3Crect width='54' height='54' rx='12' fill='%2304080a' stroke='none'/%3E%3Ccircle cx='27' cy='27' r='18'/%3E%3Cpath d='M21 36V19l12 17V19'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono&display=swap">
 <style>
-:root{--a:#22e6ff;--dim:#6f8a93;--line:#16333a}
-body{margin:0;background:radial-gradient(circle at 50% -10%,#0d2a30,#04080a 60%) fixed;color:#d5eee8;font:14px/1.6 ui-monospace,Consolas,monospace;overflow-x:hidden}
-main{max-width:760px;margin:auto;padding:28px 20px;position:relative}
-.orb{position:fixed;opacity:.18;pointer-events:none;animation:float 9s ease-in-out infinite}
-.orb svg{display:block;animation:spin 22s linear infinite;fill:none;stroke:var(--a);stroke-width:1.5}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes float{50%{translate:0 -28px}}
-@media(prefers-reduced-motion:reduce){.orb,.orb svg{animation:none}}
-.brand{display:flex;align-items:center;gap:14px}h1{margin:0;font-size:26px;letter-spacing:.25em;text-transform:uppercase}
-small,.dim,dt{color:var(--dim)}
-form{display:flex;gap:10px;margin-top:22px}
-input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 2px;outline:0}
-input:focus{border-color:var(--a)}#n{flex:1}
-button{font:inherit;letter-spacing:.2em;background:transparent;color:var(--a);border:1px solid var(--a);border-radius:99px;padding:8px 22px;cursor:pointer}
-button:hover{background:var(--a);color:#04080a}
-header{display:flex;gap:18px;align-items:center;margin-top:28px}header img{width:92px;height:92px;border-radius:50%;box-shadow:0 0 0 1px var(--a),0 0 30px #22e6ff55}
-h2{margin:0;font-size:24px}h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--a);margin:26px 0 6px}
-a{color:var(--a)}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}dd{margin:0;font-size:16px}
-details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer}
-.big{font-size:56px;line-height:1.1;color:var(--a)}
-.meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#4a6bff,#ff3b5c)}
-canvas{width:100%;height:340px}footer{margin-top:40px;text-align:center;color:var(--dim)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(#22e6ff0a 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,#22e6ff0a 1px,transparent 1px) 0 0/32px 100%}
-body::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;background:#22e6ff55;box-shadow:0 0 18px #22e6ff;pointer-events:none;animation:sweep 7s linear infinite}
-@keyframes sweep{to{transform:translateY(100vh)}}
-@media(prefers-reduced-motion:reduce){body::after{display:none}}
-h3::before{content:"// "}#out{white-space:pre-line;overflow-wrap:anywhere}
-header{padding:16px;border:1px solid var(--line);background:linear-gradient(var(--a),var(--a)) 0 0/18px 1px no-repeat,linear-gradient(var(--a),var(--a)) 0 0/1px 18px no-repeat,linear-gradient(var(--a),var(--a)) 100% 100%/18px 1px no-repeat,linear-gradient(var(--a),var(--a)) 100% 100%/1px 18px no-repeat,#06151988}
-dt{font-size:11px;text-transform:uppercase;letter-spacing:.15em}dl div{border-left:2px solid var(--line);padding-left:10px}
-summary::marker{color:var(--a)}
-#gear{position:fixed;top:14px;right:14px;z-index:2;padding:4px 12px;font-size:20px;letter-spacing:0}
-dialog{background:#06151a;color:#d5eee8;border:1px solid var(--a);max-width:420px;width:calc(100% - 64px);box-shadow:0 0 40px #22e6ff33}
-dialog::backdrop{background:#000b}label input{accent-color:var(--a)}
-body.still .orb,body.still .orb svg{animation:none}body.still::after{display:none}
-:root{--a:#22e6ff;--p:#a855f7;--r:#ff3b6b;--line:#3b2366;--dim:#9a8fc0}
-body{background:radial-gradient(circle at 10% 0,#3a0f6b88,transparent 45%),radial-gradient(circle at 95% 20%,#6b0f2e77,transparent 40%),radial-gradient(circle at 50% 110%,#06566b88,transparent 50%),#07040f fixed;color:#eee9ff}
-main{max-width:920px}h1{background:linear-gradient(90deg,var(--a),var(--p),var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}
-h3{color:var(--p)}.orb:nth-of-type(2) svg{stroke:var(--p)}.orb:nth-of-type(3) svg{stroke:var(--r)}
-.brand{justify-content:center;flex-direction:column;text-align:center}
-form#f{background:#120a24cc;border:1px solid var(--line);border-radius:99px;padding:8px 8px 8px 24px}#n{border:0}
-button{border-color:var(--p);color:#eee9ff}button:hover{background:linear-gradient(90deg,var(--p),var(--r));color:#fff}
-header,.duo>div,.why>div,dl,details{background:#120a24cc;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
-details{margin-bottom:8px}.duo,.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px}
-.duo h3{margin-top:0}.why h3{margin-top:0}.duo>div:first-child .big{color:var(--a)}.duo>div:last-child .big{color:var(--r)}
-.meter i{background:linear-gradient(90deg,var(--a),var(--p),var(--r));transition:width .6s}
-dialog{background:linear-gradient(#150b2b,#0b0616) padding-box,linear-gradient(135deg,var(--a),var(--p),var(--r)) border-box;border:2px solid transparent;border-radius:20px;padding:28px;box-shadow:0 0 60px #a855f766}
-dialog::backdrop{background:#05020bdd;backdrop-filter:blur(6px)}
-dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:scale(.94)}}
-.step h2{font-size:20px;margin:6px 0 18px}.step:not([hidden]){animation:slide .25s ease-out}@keyframes slide{from{opacity:0;transform:translateX(24px)}}
-.opt{display:block;width:100%;text-align:left;letter-spacing:0;border-radius:12px;margin:10px 0;padding:14px 18px;border-color:var(--line);background:#1a0f33}
-.opt:hover,.opt:focus-visible{border-color:var(--a);transform:translateX(4px)}
-.bar{height:4px;background:var(--line);border-radius:9px;margin-bottom:18px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--p),var(--r));transition:width .3s}
-#legal{text-align:center}#legal small{color:var(--r);letter-spacing:.3em}
-@media(prefers-reduced-motion:reduce){dialog[open],.step{animation:none!important}}
+:root{--a:#3ec9d6;--p:#8b6fd8;--r:#e0566f;--bg:#111014;--card:#19181e;--line:#2d2b35;--dim:#928f9e}
+body{margin:0;background:var(--bg);color:#e8e6ee;font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:24px 20px}
+.brand{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand svg{width:36px;height:36px}h1{margin:0;font-size:20px}h2{margin:0;font-size:21px}
+h3{font-size:14px;margin:24px 0 8px}small,.dim,dt{color:var(--dim)}a{color:var(--a)}
+input{font:inherit;color:inherit;accent-color:var(--p)}
+form#f{display:flex;gap:8px;margin-top:20px}
+#n{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+button{font:inherit;font-weight:600;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 18px;cursor:pointer}
+button:hover{border-color:var(--p)}form#f button,#agree{background:var(--p);border-color:var(--p);color:#111014}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+#gear{position:fixed;top:12px;right:12px;padding:3px 10px;font-size:18px}
+header{display:flex;gap:16px;align-items:center;margin-top:24px}header img{width:80px;height:80px;border-radius:8px;background:var(--card)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}dt{font-size:12px}dd{margin:0;font-family:"IBM Plex Mono",monospace}
+details{border-bottom:1px solid var(--line);padding:9px 0}summary{cursor:pointer}
+.duo,.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.duo>div,.why>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 16px 16px}
+.big{font:40px "IBM Plex Mono",monospace;color:var(--a)}.duo>div+div .big{color:var(--r)}
+.meter{height:4px;background:var(--line)}.meter i{display:block;height:100%;background:var(--a)}.duo>div+div .meter i{background:var(--r)}
+canvas{width:100%;height:340px}footer{margin-top:40px;color:var(--dim);font-size:13px}
+dialog{background:var(--card);color:inherit;border:1px solid var(--line);border-radius:10px;padding:24px;max-width:420px;width:calc(100% - 64px)}
+dialog::backdrop{background:#000c}
+.opt{display:block;width:100%;text-align:left;font-weight:400;margin:8px 0;padding:12px 14px;background:var(--bg)}
+.bar{height:3px;background:var(--line);margin-bottom:16px}.bar i{display:block;height:100%;background:var(--p)}
 </style>
-<div class="orb" style="top:8%;left:4%"><svg width="130" height="130"><polygon points="65,4 118,35 118,95 65,126 12,95 12,35"/><circle cx="65" cy="65" r="30" stroke-dasharray="8 8"/></svg></div>
-<div class="orb" style="top:45%;right:4%;animation-delay:-3s"><svg width="180" height="180"><circle cx="90" cy="90" r="80" stroke-dasharray="40 14"/><circle cx="90" cy="90" r="55" stroke-dasharray="4 10"/><path d="M90 0V40M90 140V180M0 90H40M140 90H180"/></svg></div>
-<div class="orb" style="bottom:6%;left:10%;animation-delay:-6s"><svg width="90" height="90"><rect x="18" y="18" width="54" height="54"/><rect x="18" y="18" width="54" height="54" transform="rotate(45 45 45)"/></svg></div>
 <main>
 <div class="brand"><svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="#22e6ff" stroke-width="3"><circle cx="27" cy="27" r="17"/><ellipse cx="27" cy="27" rx="26" ry="8" transform="rotate(-25 27 27)"/><path d="M21 35V20l12 15V20"/></svg>
-<div><h1>Nepular Hub</h1><small>account recon // public data only</small></div></div>
-<form id="f"><input id="n" placeholder="target username" required><button>SCAN</button></form>
+<div><h1>Nepular Hub</h1><small>Roblox account lookup</small></div></div>
+<form id="f"><input id="n" placeholder="Username" required><button>Scan</button></form>
 <button id="gear" type="button" aria-label="Settings" title="Settings">&#9881;</button>
-<dialog id="set"><form method="dialog"><h3>Settings</h3><label><input type="checkbox" id="anim" checked> Animations</label><br><label><input type="checkbox" id="useq" checked> Ask questions before each scan</label><br><button>DONE</button></form></dialog>
+<dialog id="set"><form method="dialog"><h3>Settings</h3><label><input type="checkbox" id="useq" checked> Ask questions before each scan</label><br><button>DONE</button></form></dialog>
 <dialog id="quiz"><div class="bar"><i id="prog"></i></div><section class="step"><small>QUESTION 1 OF 3</small><h2>How did you run into them?</h2><button type="button" class="opt" data-v="0,0">Just normal playing</button><button type="button" class="opt" data-v="3,15">Showed up right after someone got banned or left</button><button type="button" class="opt" data-v="1,10">Someone reported or accused them</button><button type="button" class="opt" data-v="0,0">Not sure</button></section><section class="step"><small>QUESTION 2 OF 3</small><h2>How good are they compared to their account?</h2><button type="button" class="opt" data-v="-1,-5">About what you would expect</button><button type="button" class="opt" data-v="3,12">Way too good for it</button><button type="button" class="opt" data-v="0,0">Haven't seen them play</button></section><section class="step"><small>QUESTION 3 OF 3</small><h2>Do they act or talk like someone you know?</h2><button type="button" class="opt" data-v="-2,-5">No</button><button type="button" class="opt" data-v="2,6">A little</button><button type="button" class="opt" data-v="4,12">Very much</button><button type="button" class="opt" data-v="0,0">Not sure</button></section><p><button type="button" id="back">BACK</button> <button type="button" id="cancel">CANCEL</button></p></dialog>
-<dialog id="legal"><small>RESTRICTED ACCESS</small><h2>Property of Youth TSW</h2><p>Nepular Hub was made by npl and belongs to Youth TSW. Do not use, copy or share it without permission.</p><p class="dim">Scores are estimates from public data, not proof. Do not use them to harass anyone.</p><button id="agree">I HAVE PERMISSION</button></dialog>
+<dialog id="legal"><small>Notice</small><h2>Property of Youth TSW</h2><p>Nepular Hub was made by npl and belongs to Youth TSW. Do not use, copy or share it without permission.</p><p class="dim">Scores are estimates from public data, not proof. Do not use them to harass anyone.</p><button id="agree">I HAVE PERMISSION</button></dialog>
 <div id="out" role="status"></div>
 <div id="score"></div>
 <p id="note" class="dim" role="status"></p>
@@ -473,11 +443,10 @@ $('legal').oncancel=e=>e.preventDefault();
 $('agree').onclick=()=>$('legal').close();
 $('legal').showModal();
 $('gear').onclick=()=>$('set').showModal();
-for(const id of ['anim','useq']){
+for(const id of ['useq']){
   try{$(id).checked=localStorage.getItem(id)!=='0'}catch{}
-  $(id).onchange=()=>{try{localStorage.setItem(id,$(id).checked?'1':'0')}catch{}document.body.classList.toggle('still',!$('anim').checked)};
+  $(id).onchange=()=>{try{localStorage.setItem(id,$(id).checked?'1':'0')}catch{}};
 }
-document.body.classList.toggle('still',!$('anim').checked);
 async function scan(e){
   e.preventDefault();const mine=++run;$('c').hidden=true;$('note').textContent='';$('score').textContent='';
   const out=$('out');out.textContent='> resolving target...\n> querying public endpoints...';
