@@ -305,8 +305,6 @@ class Handler(BaseHTTPRequestHandler):
             name = urllib.parse.parse_qs(url.query).get("name", [""])[0]
             body, kind = json.dumps(lookup(name)).encode(), "application/json"
         elif url.path == "/badges":
-            if self.headers.get("Host") not in (f"127.0.0.1:{PORT}", f"localhost:{PORT}"):
-                return self.send_error(403)
             q = dict(urllib.parse.parse_qsl(url.query))
             key = (self.headers.get("X-Key") or os.environ.get("ROBLOX_API_KEY") or MY_KEY).strip()
             if not q.get("id", "").isdigit():
