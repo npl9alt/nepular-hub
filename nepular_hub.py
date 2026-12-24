@@ -23,8 +23,12 @@ def badge_page(uid, token, key):
         messages = {401: "API key rejected", 403: "inventory is private or the key lacks Inventory: Read",
                     429: "rate limited"}
         return {"error": messages.get(e.code, f"Roblox returned {e.code}"), "retry": e.code == 429}
-    except (OSError, ValueError):
-        return {"error": "could not reach Roblox"}
+    except urllib.error.HTTPError as e:
+        print(f"[API ERROR] {e.code} - {url}")
+        return None
+    except (OSError, ValueError) as e:
+        print(f"[REQUEST ERROR] {url}: {e}")
+        return None
 
 def call(url, body=None):
     """GET (or POST if body) JSON. Returns None if it fails."""
