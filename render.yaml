@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: nepular-hub
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python nepular_hub.py
