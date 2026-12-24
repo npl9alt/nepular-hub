@@ -304,6 +304,78 @@ function extras(d,dates,now=Date.now()){
   }
   return out;
 }
+// three combined formulas + reasons. a = effect on alt, s = effect on sus (+ toward, - against)
+function verdict(d,dates,parts,rules,minus,now=Date.now()){
+  const D=864e5,f=d.facts,R=Object.fromEntries(d.rows),signs=[];
+  const sign=(t,a,s)=>signs.push({t,a:a||0,s:s||0});
+  const clamp=v=>Math.max(0,Math.min(1,v)),has=v=>v!=null;
+  const n=dates?dates.length:null,followers=R['Followers'],following=R['Following'],visits=R['Visits'];
+  // FORMULA 1, establishment: every metric saturates, so no single one can carry an account
+  const metrics=[['account age (months)',d.age&&d.age.months,18,3],['badges',n,180,3],['friends',f.friends,120,2],
+    ['communities',f.groups,10,1.5],['favorite games',f.favs,12,1],['followers',followers,30,1],['RAP',f.rap,1000,1],['game visits',visits,200,.5]];
+  const level={};let sum=0,weight=0;
+  for(const [name,v,k,w] of metrics){
+    if(!has(v)) continue;
+    const x=1-Math.exp(-v/k);level[name]=x;sum+=x*w;weight+=w;
+    sign(`${x>.5?'Plenty of':'Very little'} ${name}: ${v}`,(.5-x)*w*8);
+  }
+  const established=weight?sum/weight:.5;
+  // FORMULA 2, cross-check: compares every pair of the main metrics against each other
+  const main=['account age (months)','badges','friends','communities','favorite games','followers'].filter(k=>k in level);
+  const diffs=[],seen_low=new Set();
+  main.forEach((p,i)=>main.slice(i+1).forEach(q=>{
+    const gap=Math.abs(level[p]-level[q]),[hi,lo]=level[p]>level[q]?[p,q]:[q,p];
+    diffs.push(Math.max(0,gap-.3));
+    if(gap>.5&&!seen_low.has(lo)&&seen_low.add(lo)) sign(`High ${hi} but low ${lo}`,gap*8,gap*14);
+  }));
+  const mismatch=diffs.length?clamp(diffs.reduce((a,b)=>a+b,0)/diffs.length/.45):0;
+  if(diffs.length&&mismatch<.2) sign('Stats all line up with each other',-7,-14);
+  // FORMULA 3, timeline: warnings stack like probabilities and can never pass 100%
+  let calm=1;
+  const warn=(t,x,w)=>{x=clamp(x)*w;calm*=1-x;if(x>.05) sign(t,x*10,x*40)};
+  if(n){
+    const count=(from,to)=>dates.filter(t=>now-t>=from*D&&now-t<to*D).length;
+    let jump=0;
+    for(const w of [90,180,365]) if(dates[0]<now-(w+365)*D&&count(0,w)>=15)
+      jump=Math.max(jump,Math.log2((count(0,w)+1)/(count(w,w+365)*w/365+1))/3.3);
+    let longest=0,dead=0,best=0,j=0;
+    [...dates,now].forEach((t,i)=>{if(!i)return;const g=(t-dates[i-1])/D;longest=Math.max(longest,g);if(g>=14)dead+=g});
+    dates.forEach((t,i)=>{while(t-dates[j]>D)j++;best=Math.max(best,i-j+1)});
+    const span=Math.max(365,(now-dates[0])/D);
+    warn('Quiet, then suddenly active again',jump,.8);
+    warn(`${best} badges inside one day`,n>=20?(best/n-.15)*3:0,.4);
+    warn(`Longest gap was ${Math.round(longest)} days`,(longest-60)/500,.3);
+    warn(`${Math.round(dead/span*100)}% of badge history is inactive`,(dead/span-.4)*2,.25);
+    warn('Badges started long after the account was made',d.age?((dates[0]-(now-d.age.days*D))/D-180)/720:0,.25);
+    if(jump<=0) sign('No sudden comeback',-3,-12);
+    if(longest<60&&n>=20) sign('Badges earned steadily, no long gaps',-10,-16);
+    if(n>=20&&best/n<.1) sign('Badges are spread out, not farmed in a day',-6,-10);
+  }
+  const timeline=1-calm;
+  // the point checks and deductions
+  for(const [l,p,max] of parts) if(max) sign(p?`${l} (+${p}/${max})`:`Passed: ${l}`,p?p*.6:-max*.4,0);
+  for(const [l,p] of minus) sign(`${l} (-${p})`,-p*2,-p);
+  // hidden categories: no points, only shown as signs
+  if(/\d{3,}$/.test(d.name)) sign('Username ends in a string of numbers',7,3);
+  const old=(d.lists.find(l=>l[0]==='Username history')||[])[1];
+  if(old&&old.length) sign(`Changed username ${old.length} time(s)`,-5,old.length>2?8:0);
+  if(/\b(alt|my main)\b/i.test(d.bio||'')) sign('Bio mentions an alt or main account',20,6);
+  else if((d.bio||'').length>40) sign('Wrote a real bio',-6,-4);
+  if(R['Inventory']==='Private') sign('Inventory is private',4,10);
+  if(following===0) sign('Follows nobody',6,3);
+  if(following>500) sign(`Follows ${following} accounts`,2,9);
+  const seen=Date.parse(R['Last online']);
+  if(seen) now-seen<7*D?sign('Online within the last week',-4,0):now-seen>180*D&&sign('Not online for 6+ months',6,4);
+  if(visits>1000) sign('Made games that people actually visit',-12,-8);
+  if(f.links) sign('Linked outside socials',-9,-7);
+  if(R['Value']&&f.rap>5000) sign('Owns expensive limiteds',-12,-6);
+  const alt=Math.round(.65*rules+25*(1-established)+10*mismatch);
+  const sus=Math.round(clamp((60*timeline+30*mismatch+.1*rules)/100)*100);
+  const top=(key,dir)=>signs.filter(x=>x[key]*dir>0).sort((a,b)=>(b[key]-a[key])*dir).slice(0,3).map(x=>x.t);
+  return {alt,sus,why:{'Why it could be an alt':top('a',1),'Why it might not be an alt':top('a',-1),
+    'Why it is sus':top('s',1),'Why it is not sus':top('s',-1)},
+    formulas:`Establishment ${Math.round(established*100)} / Cross-check ${Math.round(mismatch*100)} / Timeline ${Math.round(timeline*100)}`};
+}
 function score(d,dates){
   const box=$('score');box.textContent='';
   const f=d.facts,parts=[],m=d.age?d.age.months:null;
@@ -321,9 +393,10 @@ function score(d,dates){
   parts.push(...extras(d,dates));
   const max=parts.reduce((n,p)=>n+p[2],0),got=parts.reduce((n,p)=>n+p[1],0);
   if(!max){box.textContent='Not enough data for a score';return}
-  el('h3','Alt likelihood',box);
+  el('h3','Alt score',box);
   const big=el('div',null,box);big.className='big';
   const fill=el('i',null,el('div',null,box));fill.parentNode.className='meter';
+  el('h3','Sus score',box);const susBig=el('div',null,box);susBig.className='big';const why=el('div',null,box);
   const opts=el('p',null,box),plus=el('input',null,el('label','Roblox Plus badge on profile ',opts));plus.type='checkbox';
   const extra=el('input',null,el('label',' Social links you see ',opts));extra.type='number';extra.min=0;extra.style.width='60px';extra.value=f.links??'';
   const lines=el('div',null,box);
@@ -333,7 +406,14 @@ function score(d,dates){
     if(rich) minus.push(['RAP over 500',2]);
     if(links) minus.push(['Social links',links]);
     const total=Math.max(0,Math.min(100,Math.round(got/max*100))-minus.reduce((n,p)=>n+p[1],0));
-    big.textContent=total+'/100';fill.style.width=total+'%';lines.textContent='';
+    const v=verdict(d,dates,parts,total,minus);
+    big.textContent=v.alt+'/100';fill.style.width=v.alt+'%';susBig.textContent=v.sus+'/100';
+    why.textContent='';lines.textContent='';
+    for(const [title,list] of Object.entries(v.why)){
+      el('h3',title,why);
+      for(const t of list.length?list:['nothing notable']) el('div','> '+t,why);
+    }
+    el('h3','Breakdown',lines);el('div',v.formulas,lines);
     el('div',`Suspicion points: ${got} of ${max} = ${Math.round(got/max*100)}% (before deductions)`,lines);
     for(const [l,p,mx] of parts) el('div',p?`[FLAG]  ${l}: +${p}${mx?'/'+mx:' extra'}`:`[CLEAR] ${l}: 0/${mx}`,lines).style.color=p?'#ffb454':'#6f8a93';
     for(const [l,p] of minus) el('div',`${l}: -${p}`,lines).style.color='#5ef2c6';
