@@ -13,31 +13,47 @@ def badge_page(uid, token, key):
     params = {"filter": "badges=true", "maxPageSize": 100}
     if token:
         params["pageToken"] = token
+
     req = urllib.request.Request(
         f"https://apis.roblox.com/cloud/v2/users/{int(uid)}/inventory-items?{urllib.parse.urlencode(params)}",
-        headers={"x-api-key": key})
+        headers={"x-api-key": key}
+    )
+
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
-        messages = {401: "API key rejected", 403: "inventory is private or the key lacks Inventory: Read",
-                    429: "rate limited"}
-        return {"error": messages.get(e.code, f"Roblox returned {e.code}"), "retry": e.code == 429}
+        print(f"[BADGE API ERROR] {e.code}")
+        messages = {
+            401: "API key rejected",
+            403: "Inventory is private or key lacks Inventory: Read",
+            429: "Rate limited"
+        }
+        return {
+            "error": messages.get(e.code, f"Roblox returned {e.code}"),
+            "retry": e.code == 429
+        }
+    except (OSError, ValueError) as e:
+        print(f"[BADGE REQUEST ERROR] {e}")
+        return {"error": "Could not reach Roblox"}
+
+def call(url, body=None):
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode() if body else None,
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "profile-lookup"
+        }
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return json.load(r)
     except urllib.error.HTTPError as e:
         print(f"[API ERROR] {e.code} - {url}")
         return None
     except (OSError, ValueError) as e:
         print(f"[REQUEST ERROR] {url}: {e}")
-        return None
-
-def call(url, body=None):
-    """GET (or POST if body) JSON. Returns None if it fails."""
-    req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
-                                 headers={"Content-Type": "application/json", "User-Agent": "profile-lookup"})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as r:
-            return json.load(r)
-    except (OSError, ValueError):
         return None
 
 def date(value):
@@ -171,7 +187,7 @@ main{max-width:760px;margin:auto;padding:28px 20px;position:relative}
 small,.dim,dt{color:var(--dim)}
 form{display:flex;gap:10px;margin-top:22px}
 input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 2px;outline:0}
-input:focus{border-color:var(--a)}#n{flex:1}#key{width:100%}
+input:focus{border-color:var(--a)}#n{flex:1}
 button{font:inherit;letter-spacing:.2em;background:transparent;color:var(--a);border:1px solid var(--a);border-radius:99px;padding:8px 22px;cursor:pointer}
 button:hover{background:var(--a);color:#04080a}
 header{display:flex;gap:18px;align-items:center;margin-top:28px}header img{width:92px;height:92px;border-radius:50%;box-shadow:0 0 0 1px var(--a),0 0 30px #5ef2c655}
