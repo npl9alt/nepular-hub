@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Nepular Hub, made by npl. Run: python nepular_hub.py  (no pip installs)
 The badge graph needs an Open Cloud API key with Inventory: Read."""
-import json, os, urllib.error, urllib.parse, urllib.request, webbrowser
+import json, os, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -86,6 +86,7 @@ def lookup(name):
         "followers": f"https://friends.roblox.com/v1/users/{uid}/followers/count",
         "following": f"https://friends.roblox.com/v1/users/{uid}/followings/count",
         "hat": f"https://inventory.roblox.com/v1/users/{uid}/items/Asset/102611803/is-owned",
+        "sign": f"https://inventory.roblox.com/v1/users/{uid}/items/Asset/1567446/is-owned",
         "inv": f"https://inventory.roblox.com/v1/users/{uid}/can-view-inventory",
         "limiteds": f"https://inventory.roblox.com/v1/users/{uid}/assets/collectibles?limit=100",
         "rolimons": f"https://api.rolimons.com/players/v1/playerinfo/{uid}",
@@ -128,7 +129,9 @@ def lookup(name):
     groups = (r["groups"] or {}).get("data")
     names = (r["names"] or {}).get("data")
     cloud = cloud_user(uid)
-    social = r["social"] or cloud.get("socialNetworkProfiles")
+    owned = (r["hat"], r["sign"])
+    verified = True if True in owned else None if None in owned else False
+    social = cloud.get("socialNetworkProfiles") or r["social"]
     links = None if social is None else [f"{k}: {v}" for k, v in social.items() if v and k != "visibility"]
     favs = (r["favs"] or {}).get("data")
     rap_number = roli.get("rap")
@@ -140,7 +143,7 @@ def lookup(name):
         "age": age,
         "bio": user.get("description") or cloud.get("about", user.get("description")),
         "facts": {"favs": None if favs is None else len(favs), "rap": rap_number, "links": None if links is None else len(links), "same": None if not user else user["name"].lower() == user["displayName"].lower(), "friends": count("friends"), "groups": None if groups is None else len(groups),
-                  "hat": None if r["hat"] is None else r["hat"] is True},
+                  "hat": verified},
         "lists": [
             ["Public social links", links],
             ["Favorite games", None if favs is None else [g["name"] for g in favs]],
@@ -160,7 +163,7 @@ def lookup(name):
             ["Followers", count("followers")],
             ["Following", count("following")],
             ["ID", uid],
-            ["Verified (hat)", None if r["hat"] is None else str(r["hat"] is True)],
+            ["Verified (hat/sign)", None if verified is None else str(verified)],
             ["Inventory", None if inv is None else "Public" if inv else "Private"],
             ["RAP", rap],
             ["Value", None if roli.get("value") is None else f"{roli['value']:,}"],
@@ -174,6 +177,7 @@ def lookup(name):
     }
 
 PAGE = r"""<!doctype html><meta charset="utf-8"><title>Nepular Hub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' fill='none' stroke='%235ef2c6' stroke-width='4'%3E%3Crect width='54' height='54' rx='12' fill='%2304080a' stroke='none'/%3E%3Ccircle cx='27' cy='27' r='18'/%3E%3Cpath d='M21 36V19l12 17V19'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--a:#5ef2c6;--dim:#6f8a93;--line:#16333a}
@@ -197,6 +201,14 @@ details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer
 .big{font-size:56px;line-height:1.1;color:var(--a)}
 .meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#4a6bff,#ff3b5c)}
 canvas{width:100%;height:340px}footer{margin-top:40px;text-align:center;color:var(--dim)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(#5ef2c60a 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,#5ef2c60a 1px,transparent 1px) 0 0/32px 100%}
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;background:#5ef2c655;box-shadow:0 0 18px #5ef2c6;pointer-events:none;animation:sweep 7s linear infinite}
+@keyframes sweep{to{transform:translateY(100vh)}}
+@media(prefers-reduced-motion:reduce){body::after{display:none}}
+h3::before{content:"// "}#out{white-space:pre-line;overflow-wrap:anywhere}
+header{padding:16px;border:1px solid var(--line);background:linear-gradient(var(--a),var(--a)) 0 0/18px 1px no-repeat,linear-gradient(var(--a),var(--a)) 0 0/1px 18px no-repeat,linear-gradient(var(--a),var(--a)) 100% 100%/18px 1px no-repeat,linear-gradient(var(--a),var(--a)) 100% 100%/1px 18px no-repeat,#06151988}
+dt{font-size:11px;text-transform:uppercase;letter-spacing:.15em}dl div{border-left:2px solid var(--line);padding-left:10px}
+summary::marker{color:var(--a)}
 </style>
 <div class="orb" style="top:8%;left:4%"><svg width="130" height="130"><polygon points="65,4 118,35 118,95 65,126 12,95 12,35"/><circle cx="65" cy="65" r="30" stroke-dasharray="8 8"/></svg></div>
 <div class="orb" style="top:45%;right:4%;animation-delay:-3s"><svg width="180" height="180"><circle cx="90" cy="90" r="80" stroke-dasharray="40 14"/><circle cx="90" cy="90" r="55" stroke-dasharray="4 10"/><path d="M90 0V40M90 140V180M0 90H40M140 90H180"/></svg></div>
@@ -205,7 +217,6 @@ canvas{width:100%;height:340px}footer{margin-top:40px;text-align:center;color:va
 <div class="brand"><svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="#5ef2c6" stroke-width="3"><circle cx="27" cy="27" r="17"/><ellipse cx="27" cy="27" rx="26" ry="8" transform="rotate(-25 27 27)"/><path d="M21 35V20l12 15V20"/></svg>
 <div><h1>Nepular Hub</h1><small>account recon // public data only</small></div></div>
 <form id="f"><input id="n" placeholder="target username" required><button>SCAN</button></form>
-<input id="key" type="password" placeholder="API key (blank uses saved one)">
 <div id="out" role="status"></div>
 <div id="score"></div>
 <p id="note" class="dim" role="status"></p>
@@ -251,6 +262,22 @@ function draw(d){
   for(let yr=new Date(lo).getFullYear()+1;yr<=new Date().getFullYear();yr++) g.fillText(yr,x(new Date(yr,0,1))-12,H-4);
   g.fillStyle='#5ef2c6';d.forEach((t,i)=>g.fillRect(x(t)-1.5,y(i+1)-1.5,3,3));
 }
+// under 100 = 30, 100..200 = 25 down to 15, 200..400 = 15 down to 0
+const countPoints=n=>n<100?30:n<=200?Math.round(25-(n-100)/10):Math.max(0,Math.round(15*(400-n)/200));
+// extra badge suspicion, uncapped. dates must be sorted
+function badgeExtra(dates,now=Date.now()){
+  let gap=0;const per={};
+  [...dates,now].forEach((t,i)=>{
+    const k=Math.floor(t/864e5);if(i<dates.length)per[k]=(per[k]||0)+1;
+    if(!i) return;
+    const days=(t-dates[i-1])/864e5;if(days<90) return;
+    // longer gaps grow faster; a big comeback after a gap weighs more
+    const weight=i<dates.length?.5+(dates.length-i)/dates.length:.5;
+    gap+=8*Math.pow(days/365,1.3)*weight;
+  });
+  const share=dates.length>=20?Math.max(...Object.values(per))/dates.length:0;
+  return {gap:Math.round(gap),burst:Math.round(Math.max(0,share-.2)*40)};
+}
 function score(d,dates){
   const box=$('score');box.textContent='';
   const f=d.facts,parts=[],m=d.age?d.age.months:null;
@@ -259,14 +286,15 @@ function score(d,dates){
   const short=(value,full,floor,max)=>Math.round(max*Math.max(0,1-value/Math.max(floor,full*Math.min(m,48)/48)));
   add('Account age',m,30,v=>v>=48?0:Math.round(60/(Math.floor(v/3)+2)));
   add('Same display and username',f.same,10,v=>v?10:0);
-  add('Friends',f.friends,15,v=>v<5?15:v<20?8:0);
+  add('Friends',f.friends,30,countPoints);
   add('Communities',m==null?null:f.groups,10,v=>short(v,20,2,10));
   add('Favorite games',m==null?null:f.favs,10,v=>short(v,50,3,10));
   add('No verified hat',f.hat,10,v=>v?0:10);
   add('Empty bio',d.bio,5,v=>v.trim()?0:5);
-  add('Badges',m==null||!dates?null:dates.length,15,v=>short(v,150,10,15));
-  let per={};(dates||[]).forEach(t=>{const k=Math.floor(t/864e5);per[k]=(per[k]||0)+1});
-  add('Badges bunched in one day',dates&&dates.length>=20?Math.max(...Object.values(per))/dates.length:null,10,v=>v>.4?10:v>.2?5:0);
+  add('Badges',dates?dates.length:null,30,countPoints);
+  const x=dates&&dates.length?badgeExtra(dates):null;
+  if(x&&x.gap) parts.push(['Badge inactivity gaps',x.gap,0]);
+  if(x&&x.burst) parts.push(['Badges bunched in one day',x.burst,0]);
   const max=parts.reduce((n,p)=>n+p[2],0),got=parts.reduce((n,p)=>n+p[1],0);
   if(!max){box.textContent='Not enough data for a score';return}
   el('h3','Alt likelihood',box);
@@ -280,23 +308,25 @@ function score(d,dates){
     if(plus.checked) minus.push(['Roblox Plus',3+(rich?1:0)+(links?1:0)]);
     if(rich) minus.push(['RAP over 500',2]);
     if(links) minus.push(['Social links',links]);
-    const total=Math.max(0,Math.round(got/max*100)-minus.reduce((n,p)=>n+p[1],0));
+    const total=Math.max(0,Math.min(100,Math.round(got/max*100))-minus.reduce((n,p)=>n+p[1],0));
     big.textContent=total+'/100';fill.style.width=total+'%';lines.textContent='';
-    for(const [l,p,mx] of parts) el('div',`${l}: +${p}/${mx}`,lines);
+    el('div',`Suspicion points: ${got} of ${max} = ${Math.round(got/max*100)}% (before deductions)`,lines);
+    for(const [l,p,mx] of parts) el('div',p?`[FLAG]  ${l}: +${p}${mx?'/'+mx:' extra'}`:`[CLEAR] ${l}: 0/${mx}`,lines).style.color=p?'#ffb454':'#6f8a93';
     for(const [l,p] of minus) el('div',`${l}: -${p}`,lines).style.color='#5ef2c6';
-    el('small',`Rough guess from ${parts.length} of 9 checks, not proof.`,lines);
+    el('small',`Rough guess from ${parts.length} signals, not proof.`,lines);
   };
   plus.onchange=extra.oninput=update;update();
 }
-$('f').onsubmit=async e=>{
+$('f').onsubmit=e=>scan(e).catch(()=>{$('out').textContent='Request failed. The server may be waking up, try again.'});
+async function scan(e){
   e.preventDefault();const mine=++run;$('c').hidden=true;$('note').textContent='';$('score').textContent='';
-  const out=$('out');out.textContent='Scanning...';
+  const out=$('out');out.textContent='> resolving target...\n> querying public endpoints...';
   const d=await (await fetch('/lookup?name='+encodeURIComponent($('n').value.trim()))).json();
   if(mine!==run) return;
   if(d.error){out.textContent=d.error;return}
   out.textContent='';
   const h=el('header',null,out);if(d.head) el('img',null,h).src=d.head;
-  const who=el('div',null,h);el('h2',d.display,who);
+  const who=el('div',null,h);el('small','SUBJECT #'+d.id+' // scanned '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',who);el('h2',d.display,who);
   const base='https://www.roblox.com/users/'+d.id;
   const a=el('a','@'+d.name,who);a.href=base+'/profile';a.target='_blank';
   if(d.age) el('div',`${d.age.days} days / ${d.age.months} months / ${(d.age.months/12).toFixed(1)} years old`,who).className='dim';
@@ -313,7 +343,7 @@ $('f').onsubmit=async e=>{
     const l=el('a',t,links);l.href=base+u;l.target='_blank';l.style.marginRight='16px';
   }
   const dates=await badges(d.id,mine);if(mine===run)score(d,dates);
-};
+}
 </script>"""
 
 class Handler(BaseHTTPRequestHandler):
@@ -326,15 +356,13 @@ class Handler(BaseHTTPRequestHandler):
             body, kind = json.dumps(lookup(name)).encode(), "application/json"
         elif url.path == "/badges":
             q = dict(urllib.parse.parse_qsl(url.query))
-            key = os.environ.get("ROBLOX_API_KEY", "").strip()
-        
+            key = MY_KEY.strip()
             if not q.get("id", "").isdigit():
                 data = {"error": "Invalid user ID"}
             elif not key:
                 data = {"error": "ROBLOX_API_KEY is missing on the server"}
             else:
                 data = badge_page(q["id"], q.get("token"), key)
-        
             body, kind = json.dumps(data).encode(), "application/json"
         else:
             return self.send_error(404)
