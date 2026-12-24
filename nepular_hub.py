@@ -177,10 +177,10 @@ def lookup(name):
     }
 
 PAGE = r"""<!doctype html><meta charset="utf-8"><title>Nepular Hub</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' fill='none' stroke='%235ef2c6' stroke-width='4'%3E%3Crect width='54' height='54' rx='12' fill='%2304080a' stroke='none'/%3E%3Ccircle cx='27' cy='27' r='18'/%3E%3Cpath d='M21 36V19l12 17V19'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' fill='none' stroke='%2322e6ff' stroke-width='4'%3E%3Crect width='54' height='54' rx='12' fill='%2304080a' stroke='none'/%3E%3Ccircle cx='27' cy='27' r='18'/%3E%3Cpath d='M21 36V19l12 17V19'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--a:#5ef2c6;--dim:#6f8a93;--line:#16333a}
+:root{--a:#22e6ff;--dim:#6f8a93;--line:#16333a}
 body{margin:0;background:radial-gradient(circle at 50% -10%,#0d2a30,#04080a 60%) fixed;color:#d5eee8;font:14px/1.6 ui-monospace,Consolas,monospace;overflow-x:hidden}
 main{max-width:760px;margin:auto;padding:28px 20px;position:relative}
 .orb{position:fixed;opacity:.18;pointer-events:none;animation:float 9s ease-in-out infinite}
@@ -194,15 +194,15 @@ input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1
 input:focus{border-color:var(--a)}#n{flex:1}
 button{font:inherit;letter-spacing:.2em;background:transparent;color:var(--a);border:1px solid var(--a);border-radius:99px;padding:8px 22px;cursor:pointer}
 button:hover{background:var(--a);color:#04080a}
-header{display:flex;gap:18px;align-items:center;margin-top:28px}header img{width:92px;height:92px;border-radius:50%;box-shadow:0 0 0 1px var(--a),0 0 30px #5ef2c655}
+header{display:flex;gap:18px;align-items:center;margin-top:28px}header img{width:92px;height:92px;border-radius:50%;box-shadow:0 0 0 1px var(--a),0 0 30px #22e6ff55}
 h2{margin:0;font-size:24px}h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--a);margin:26px 0 6px}
 a{color:var(--a)}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}dd{margin:0;font-size:16px}
 details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer}
 .big{font-size:56px;line-height:1.1;color:var(--a)}
 .meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#4a6bff,#ff3b5c)}
 canvas{width:100%;height:340px}footer{margin-top:40px;text-align:center;color:var(--dim)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(#5ef2c60a 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,#5ef2c60a 1px,transparent 1px) 0 0/32px 100%}
-body::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;background:#5ef2c655;box-shadow:0 0 18px #5ef2c6;pointer-events:none;animation:sweep 7s linear infinite}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(#22e6ff0a 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,#22e6ff0a 1px,transparent 1px) 0 0/32px 100%}
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;background:#22e6ff55;box-shadow:0 0 18px #22e6ff;pointer-events:none;animation:sweep 7s linear infinite}
 @keyframes sweep{to{transform:translateY(100vh)}}
 @media(prefers-reduced-motion:reduce){body::after{display:none}}
 h3::before{content:"// "}#out{white-space:pre-line;overflow-wrap:anywhere}
@@ -210,20 +210,41 @@ header{padding:16px;border:1px solid var(--line);background:linear-gradient(var(
 dt{font-size:11px;text-transform:uppercase;letter-spacing:.15em}dl div{border-left:2px solid var(--line);padding-left:10px}
 summary::marker{color:var(--a)}
 #gear{position:fixed;top:14px;right:14px;z-index:2;padding:4px 12px;font-size:20px;letter-spacing:0}
-dialog{background:#06151a;color:#d5eee8;border:1px solid var(--a);max-width:420px;width:calc(100% - 64px);box-shadow:0 0 40px #5ef2c633}
+dialog{background:#06151a;color:#d5eee8;border:1px solid var(--a);max-width:420px;width:calc(100% - 64px);box-shadow:0 0 40px #22e6ff33}
 dialog::backdrop{background:#000b}label input{accent-color:var(--a)}
 body.still .orb,body.still .orb svg{animation:none}body.still::after{display:none}
+:root{--a:#22e6ff;--p:#a855f7;--r:#ff3b6b;--line:#3b2366;--dim:#9a8fc0}
+body{background:radial-gradient(circle at 10% 0,#3a0f6b88,transparent 45%),radial-gradient(circle at 95% 20%,#6b0f2e77,transparent 40%),radial-gradient(circle at 50% 110%,#06566b88,transparent 50%),#07040f fixed;color:#eee9ff}
+main{max-width:920px}h1{background:linear-gradient(90deg,var(--a),var(--p),var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}
+h3{color:var(--p)}.orb:nth-of-type(2) svg{stroke:var(--p)}.orb:nth-of-type(3) svg{stroke:var(--r)}
+.brand{justify-content:center;flex-direction:column;text-align:center}
+form#f{background:#120a24cc;border:1px solid var(--line);border-radius:99px;padding:8px 8px 8px 24px}#n{border:0}
+button{border-color:var(--p);color:#eee9ff}button:hover{background:linear-gradient(90deg,var(--p),var(--r));color:#fff}
+header,.duo>div,.why>div,dl,details{background:#120a24cc;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+details{margin-bottom:8px}.duo,.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px}
+.duo h3{margin-top:0}.why h3{margin-top:0}.duo>div:first-child .big{color:var(--a)}.duo>div:last-child .big{color:var(--r)}
+.meter i{background:linear-gradient(90deg,var(--a),var(--p),var(--r));transition:width .6s}
+dialog{background:linear-gradient(#150b2b,#0b0616) padding-box,linear-gradient(135deg,var(--a),var(--p),var(--r)) border-box;border:2px solid transparent;border-radius:20px;padding:28px;box-shadow:0 0 60px #a855f766}
+dialog::backdrop{background:#05020bdd;backdrop-filter:blur(6px)}
+dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.step h2{font-size:20px;margin:6px 0 18px}.step:not([hidden]){animation:slide .25s ease-out}@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+.opt{display:block;width:100%;text-align:left;letter-spacing:0;border-radius:12px;margin:10px 0;padding:14px 18px;border-color:var(--line);background:#1a0f33}
+.opt:hover,.opt:focus-visible{border-color:var(--a);transform:translateX(4px)}
+.bar{height:4px;background:var(--line);border-radius:9px;margin-bottom:18px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--p),var(--r));transition:width .3s}
+#legal{text-align:center}#legal small{color:var(--r);letter-spacing:.3em}
+@media(prefers-reduced-motion:reduce){dialog[open],.step{animation:none!important}}
 </style>
 <div class="orb" style="top:8%;left:4%"><svg width="130" height="130"><polygon points="65,4 118,35 118,95 65,126 12,95 12,35"/><circle cx="65" cy="65" r="30" stroke-dasharray="8 8"/></svg></div>
 <div class="orb" style="top:45%;right:4%;animation-delay:-3s"><svg width="180" height="180"><circle cx="90" cy="90" r="80" stroke-dasharray="40 14"/><circle cx="90" cy="90" r="55" stroke-dasharray="4 10"/><path d="M90 0V40M90 140V180M0 90H40M140 90H180"/></svg></div>
 <div class="orb" style="bottom:6%;left:10%;animation-delay:-6s"><svg width="90" height="90"><rect x="18" y="18" width="54" height="54"/><rect x="18" y="18" width="54" height="54" transform="rotate(45 45 45)"/></svg></div>
 <main>
-<div class="brand"><svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="#5ef2c6" stroke-width="3"><circle cx="27" cy="27" r="17"/><ellipse cx="27" cy="27" rx="26" ry="8" transform="rotate(-25 27 27)"/><path d="M21 35V20l12 15V20"/></svg>
+<div class="brand"><svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="#22e6ff" stroke-width="3"><circle cx="27" cy="27" r="17"/><ellipse cx="27" cy="27" rx="26" ry="8" transform="rotate(-25 27 27)"/><path d="M21 35V20l12 15V20"/></svg>
 <div><h1>Nepular Hub</h1><small>account recon // public data only</small></div></div>
 <form id="f"><input id="n" placeholder="target username" required><button>SCAN</button></form>
 <button id="gear" type="button" aria-label="Settings" title="Settings">&#9881;</button>
 <dialog id="set"><form method="dialog"><h3>Settings</h3><label><input type="checkbox" id="anim" checked> Animations</label><br><label><input type="checkbox" id="useq" checked> Ask questions before each scan</label><br><button>DONE</button></form></dialog>
-<dialog id="quiz"><form id="qf"><h3>How did you run into them?</h3><label style="display:block"><input type="radio" name="q0" value="0,0" required> Just normal playing</label><label style="display:block"><input type="radio" name="q0" value="3,15" required> Showed up right after someone got banned or left</label><label style="display:block"><input type="radio" name="q0" value="1,10" required> Someone reported or accused them</label><label style="display:block"><input type="radio" name="q0" value="0,0" required> Not sure</label><h3>How good are they compared to their account?</h3><label style="display:block"><input type="radio" name="q1" value="-1,-5" required> About what you would expect</label><label style="display:block"><input type="radio" name="q1" value="3,12" required> Way too good for it</label><label style="display:block"><input type="radio" name="q1" value="0,0" required> Haven't seen them play</label><h3>Do they act or talk like someone you know?</h3><label style="display:block"><input type="radio" name="q2" value="-2,-5" required> No</label><label style="display:block"><input type="radio" name="q2" value="2,6" required> A little</label><label style="display:block"><input type="radio" name="q2" value="4,12" required> Very much</label><label style="display:block"><input type="radio" name="q2" value="0,0" required> Not sure</label><p><button>RUN SCAN</button> <button type="button" id="cancel">CANCEL</button></p></form></dialog>
+<dialog id="quiz"><div class="bar"><i id="prog"></i></div><section class="step"><small>QUESTION 1 OF 3</small><h2>How did you run into them?</h2><button type="button" class="opt" data-v="0,0">Just normal playing</button><button type="button" class="opt" data-v="3,15">Showed up right after someone got banned or left</button><button type="button" class="opt" data-v="1,10">Someone reported or accused them</button><button type="button" class="opt" data-v="0,0">Not sure</button></section><section class="step"><small>QUESTION 2 OF 3</small><h2>How good are they compared to their account?</h2><button type="button" class="opt" data-v="-1,-5">About what you would expect</button><button type="button" class="opt" data-v="3,12">Way too good for it</button><button type="button" class="opt" data-v="0,0">Haven't seen them play</button></section><section class="step"><small>QUESTION 3 OF 3</small><h2>Do they act or talk like someone you know?</h2><button type="button" class="opt" data-v="-2,-5">No</button><button type="button" class="opt" data-v="2,6">A little</button><button type="button" class="opt" data-v="4,12">Very much</button><button type="button" class="opt" data-v="0,0">Not sure</button></section><p><button type="button" id="back">BACK</button> <button type="button" id="cancel">CANCEL</button></p></dialog>
+<dialog id="legal"><small>RESTRICTED ACCESS</small><h2>Property of Youth TSW</h2><p>Nepular Hub was made by npl and belongs to Youth TSW. Do not use, copy or share it without permission.</p><p class="dim">Scores are estimates from public data, not proof. Do not use them to harass anyone.</p><button id="agree">I HAVE PERMISSION</button></dialog>
 <div id="out" role="status"></div>
 <div id="score"></div>
 <p id="note" class="dim" role="status"></p>
@@ -267,7 +288,7 @@ function draw(d){
   });
   g.textAlign='left';g.fillStyle='#6f8a93';g.fillText(d.length,0,T+4);g.fillText(0,0,B);
   for(let yr=new Date(lo).getFullYear()+1;yr<=new Date().getFullYear();yr++) g.fillText(yr,x(new Date(yr,0,1))-12,H-4);
-  g.fillStyle='#5ef2c6';d.forEach((t,i)=>g.fillRect(x(t)-1.5,y(i+1)-1.5,3,3));
+  g.fillStyle='#22e6ff';d.forEach((t,i)=>g.fillRect(x(t)-1.5,y(i+1)-1.5,3,3));
 }
 // under 100 = 30, 100..200 = 25 down to 15, 200..400 = 15 down to 0
 const countPoints=n=>n<100?30:n<=200?Math.round(25-(n-100)/10):Math.max(0,Math.round(15*(400-n)/200));
@@ -406,10 +427,11 @@ function score(d,dates){
   parts.push(...extras(d,dates));
   const max=parts.reduce((n,p)=>n+p[2],0),got=parts.reduce((n,p)=>n+p[1],0);
   if(!max){box.textContent='Not enough data for a score';return}
-  el('h3','Alt score',box);
-  const big=el('div',null,box);big.className='big';
-  const fill=el('i',null,el('div',null,box));fill.parentNode.className='meter';
-  el('h3','Sus score',box);const susBig=el('div',null,box);susBig.className='big';const why=el('div',null,box);
+  const duo=el('div',null,box);duo.className='duo';const left=el('div',null,duo),right=el('div',null,duo);
+  el('h3','Alt score',left);
+  const big=el('div',null,left);big.className='big';
+  const fill=el('i',null,el('div',null,left));fill.parentNode.className='meter';
+  el('h3','Sus score',right);const susBig=el('div',null,right);susBig.className='big';const susFill=el('i',null,el('div',null,right));susFill.parentNode.className='meter';const why=el('div',null,box);why.className='why';
   const opts=el('p',null,box),plus=el('input',null,el('label','Roblox Plus badge on profile ',opts));plus.type='checkbox';
   const extra=el('input',null,el('label',' Social links you see ',opts));extra.type='number';extra.min=0;extra.style.width='60px';extra.value=f.links??'';
   const lines=el('div',null,box);
@@ -420,27 +442,36 @@ function score(d,dates){
     if(links) minus.push(['Social links',links]);
     const total=Math.max(0,Math.min(100,Math.round(got/max*100))-minus.reduce((n,p)=>n+p[1],0));
     const v=verdict(d,dates,parts,total,minus,Date.now(),quiz);
-    big.textContent=v.alt+'/100';fill.style.width=v.alt+'%';susBig.textContent=v.sus+'/100';
+    big.textContent=v.alt+'/100';fill.style.width=v.alt+'%';susBig.textContent=v.sus+'/100';susFill.style.width=v.sus+'%';
     why.textContent='';lines.textContent='';
     for(const [title,list] of Object.entries(v.why)){
-      el('h3',title,why);
-      for(const t of list.length?list:['nothing notable']) el('div','> '+t,why);
+      const card=el('div',null,why);el('h3',title,card);
+      for(const t of list.length?list:['nothing notable']) el('div','> '+t,card);
     }
     el('h3','Breakdown',lines);el('div',v.formulas,lines);
     el('div',`Suspicion points: ${got} of ${max} = ${Math.round(got/max*100)}% (before deductions)`,lines);
     for(const [l,p,mx] of parts) el('div',p?`[FLAG]  ${l}: +${p}${mx?'/'+mx:' extra'}`:`[CLEAR] ${l}: 0/${mx}`,lines).style.color=p?'#ffb454':'#6f8a93';
-    for(const [l,p] of minus) el('div',`${l}: -${p}`,lines).style.color='#5ef2c6';
+    for(const [l,p] of minus) el('div',`${l}: -${p}`,lines).style.color='#22e6ff';
     el('small',`Rough guess from ${parts.length} signals, not proof.`,lines);
   };
   plus.onchange=extra.oninput=update;update();
 }
 let quiz=[];
 const start=e=>scan(e).catch(()=>{$('out').textContent='Request failed. The server may be waking up, try again.'});
-$('f').onsubmit=e=>{e.preventDefault();if(!$('useq').checked){quiz=[];start(e);return}$('qf').reset();$('quiz').showModal()};
-$('qf').onsubmit=e=>{e.preventDefault();
-  quiz=[...$('qf').querySelectorAll('input:checked')].map(i=>['You said: '+i.parentNode.textContent.trim(),...i.value.split(',').map(Number)]);
-  $('quiz').close();start(e)};
+$('f').onsubmit=e=>{e.preventDefault();if(!$('useq').checked){quiz=[];start(e);return}last=e;picked=[];show(0);$('quiz').showModal()};
+const steps=[...document.querySelectorAll('.step')];
+let at=0,picked=[],last;
+function show(i){at=i;steps.forEach((x,k)=>x.hidden=k!==i);$('prog').style.width=(i+1)/steps.length*100+'%';$('back').hidden=!i}
+for(const b of document.querySelectorAll('.opt')) b.onclick=()=>{
+  picked[at]=['You said: '+b.textContent,...b.dataset.v.split(',').map(Number)];
+  if(at<steps.length-1){show(at+1);return}
+  quiz=picked.slice();$('quiz').close();start(last);
+};
+$('back').onclick=()=>show(at-1);
 $('cancel').onclick=()=>$('quiz').close();
+$('legal').oncancel=e=>e.preventDefault();
+$('agree').onclick=()=>$('legal').close();
+$('legal').showModal();
 $('gear').onclick=()=>$('set').showModal();
 for(const id of ['anim','useq']){
   try{$(id).checked=localStorage.getItem(id)!=='0'}catch{}
