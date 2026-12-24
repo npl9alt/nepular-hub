@@ -199,7 +199,7 @@ const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text!=null)e
 async function badges(id,mine){
   let token='',dates=[],tries=0;
   do{
-    const d=await (await fetch('/badges?'+new URLSearchParams({id,token}),{headers:{'X-Key':$('key').value}})).json();
+    const d = await (await fetch('/badges?' + new URLSearchParams({id, token}))).json();
     if(mine!==run) return null;
     if(d.retry&&tries++<6){await new Promise(s=>setTimeout(s,5000*tries));continue}
     if(d.error){$('note').textContent='Badge graph: '+d.error;return null}
